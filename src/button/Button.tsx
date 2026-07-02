@@ -143,13 +143,16 @@ export const EndCallButton: FC<EndCallButtonProps> = ({
 
   return (
     <Tooltip label={t("hangup_button_label")}>
+      {/* Blap: render Leave as a labeled red pill (matches the mockup) rather than an
+          icon-only circle. */}
       <CpdButton
-        className={classNames(className, styles.endCall)}
-        iconOnly
+        className={classNames(className, styles.endCall, styles.blapLeave)}
         Icon={EndCallIcon}
         destructive
         {...props}
-      />
+      >
+        Leave
+      </CpdButton>
     </Tooltip>
   );
 };

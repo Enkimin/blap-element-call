@@ -74,6 +74,11 @@ Please see LICENSE in the repository root for full details.
   justify-self: center;
   display: flex;
   gap: var(--cpd-space-3x);
+  /* Blap: in the narrow call column, wrap the controls onto a second row instead
+     of clipping/hiding buttons, so the whole row (incl. screen share) stays usable. */
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: var(--cpd-space-2x);
 }
 
 .layout {
@@ -134,28 +139,17 @@ Once we exceed 500 we hide everything except the buttons.
   }
 }
 
+/* Blap: keep the screen-share button visible in the narrow call column (was hidden
+   below 370px). We wrap the button row instead of hiding controls. */
 @media (max-width: 370px) {
-  .shareScreen {
-    display: none;
-  }
-
   /* PIP custom css */
   @media (max-height: 400px) {
-    .shareScreen {
-      display: flex;
-    }
     .footer {
       padding-block-start: var(--cpd-space-3x);
       padding-block-end: calc(
         env(safe-area-inset-bottom) + var(--cpd-space-2x)
       );
     }
-  }
-}
-
-@media (max-width: 320px) {
-  .raiseHand {
-    display: none;
   }
 }
 

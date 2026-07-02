@@ -20,6 +20,7 @@ import {
   combineLatest,
   distinctUntilChanged,
   filter,
+  finalize,
   fromEvent,
   map,
   merge,
@@ -835,6 +836,30 @@ export function createCallViewModel$(
       ),
     ),
   );
+
+  // Blap: broadcast whether anyone is screen sharing to the embedding client
+  // (element-web) so it can give the call layout prominence. Uses localStorage
+  // because EC and the host are same-origin and the widget-action channel is
+  // unreliable across versions. element-web listens via the `storage` event.
+  if (widget !== null) {
+    const blapShareKey = `blap:screenshare:${getUrlParams().roomId}`;
+    const writeShare = (sharing: boolean): void => {
+      try {
+        localStorage.setItem(blapShareKey, sharing ? "1" : "0");
+      } catch {
+        // ignore storage failures (private mode, etc.)
+      }
+    };
+    screenShares$
+      .pipe(
+        scope.bind(),
+        // Ensure we always clear the flag when this call view tears down (e.g. the
+        // user leaves the call), even if screenShares$ doesn't emit an empty array —
+        // otherwise element-web would keep the call in the "prominent" layout.
+        finalize(() => writeShare(false)),
+      )
+      .subscribe((shares) => writeShare(shares.length > 0));
+  }
 
   const joinSoundEffect$ = userMedia$.pipe(
     pairwise(),
