@@ -1245,16 +1245,15 @@ export function createCallViewModel$(
               }),
             );
           case "narrow":
-            return oneOnOnePortraitLayoutMedia$.pipe(
-              switchMap((oneOnOne) =>
-                oneOnOne === null
-                  ? combineLatest([grid$, spotlight$], (grid, spotlight) =>
-                      grid.length > smallMobileCallThreshold ||
-                      spotlight.some((vm) => vm.type === "screen share")
-                        ? spotlightPortraitLayoutMedia$
-                        : gridLayoutMedia$,
-                    ).pipe(switchAll())
-                  : of(oneOnOne),
+            // Blap: in the embedded call column we want a vertical grid of ALL
+            // participants (Discord-style mockup), not EC's 1-on-1 / spotlight-portrait
+            // behaviour where a 2-person call spotlights the other user and hides the
+            // rest. Only spotlight when a screen share is present.
+            return spotlight$.pipe(
+              switchMap((spotlight) =>
+                spotlight.some((vm) => vm.type === "screen share")
+                  ? spotlightPortraitLayoutMedia$
+                  : gridLayoutMedia$,
               ),
             );
           case "flat":
