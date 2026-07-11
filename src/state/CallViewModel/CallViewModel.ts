@@ -1238,7 +1238,19 @@ export function createCallViewModel$(
                       switchMap((expanded) =>
                         expanded
                           ? spotlightExpandedLayoutMedia$(false)
-                          : spotlightLandscapeLayoutMedia$(false),
+                          : // Blap: while a screen share is in the spotlight, put the
+                            // participant tiles along the BOTTOM (Discord-style) instead
+                            // of EC's right-hand column. "Full view" (expanded) still
+                            // hides the tiles entirely.
+                            spotlight$.pipe(
+                              switchMap((spotlight) =>
+                                spotlight.some(
+                                  (vm) => vm.type === "screen share",
+                                )
+                                  ? spotlightPortraitLayoutMedia$
+                                  : spotlightLandscapeLayoutMedia$(false),
+                              ),
+                            ),
                       ),
                     );
                 }

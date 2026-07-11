@@ -5,43 +5,57 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
+/* Blap: reworked from the phone-portrait design (16:9 spotlight at the top,
+   grid scrolling behind) into a Discord-style screen-share layout that works at
+   any window size: the spotlight fills the available space and the participant
+   tiles sit in a fixed-height horizontal strip along the bottom. The strip row
+   is reserved in BOTH the fixed and scrolling layers so the spotlight geometry
+   stays aligned between them. */
+
 .layer {
   block-size: 100%;
   display: grid;
-  --gap: 20px;
+  --gap: var(--cpd-space-4x, 16px);
+  --blap-strip-height: 108px;
   gap: var(--gap);
-  margin-inline: 0;
-  display: block;
+  grid-template-rows: minmax(0, 1fr) var(--blap-strip-height);
+  padding: var(--gap);
+  box-sizing: border-box;
 }
 
 .spotlight {
   container: spotlight / size;
   display: grid;
   place-items: center;
-  inline-size: 100%;
-  aspect-ratio: 16 / 9;
-  margin-block-end: var(--cpd-space-4x);
+  min-block-size: 0;
 }
 
 .spotlight.withIndicators {
-  margin-block-end: calc(2 * var(--cpd-space-4x) + 2px);
+  /* indicator dots render over the strip gap; no extra reservation needed */
+  margin-block-end: 0;
 }
 
-.spotlight > .slot {
-  inline-size: 100%;
-  block-size: 100%;
+/* bound the spotlight tile to a sane aspect ratio within its container */
+@container spotlight (width > 0) {
+  .spotlight > .slot {
+    inline-size: min(100cqi, 100cqb * (17 / 9));
+    block-size: min(100cqb, 100cqi / (4 / 3));
+  }
 }
 
 .grid {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--grid-gap);
-  justify-content: center;
-  align-content: start;
-  padding-inline: var(--grid-gap);
+  flex-wrap: nowrap;
+  gap: var(--gap);
+  justify-content: safe center;
+  align-items: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  min-inline-size: 0;
 }
 
 .grid > .slot {
-  inline-size: var(--grid-tile-width);
-  block-size: var(--grid-tile-height);
+  inline-size: calc(var(--blap-strip-height) * 16 / 9);
+  block-size: var(--blap-strip-height);
+  flex: 0 0 auto;
 }
