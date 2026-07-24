@@ -33,7 +33,6 @@ import {
   skipWhile,
   startWith,
   Subject,
-  switchAll,
   switchMap,
   switchScan,
   take,
@@ -95,7 +94,6 @@ import {
   type Layout,
   type LayoutMedia,
   type OneOnOneLandscapeLayoutMedia,
-  type OneOnOnePortraitLayoutMedia,
   type SpotlightExpandedLayoutMedia,
   type SpotlightLandscapeLayoutMedia,
   type SpotlightPortraitLayoutMedia,
@@ -194,10 +192,6 @@ export interface CallViewModelOptions {
 // number.
 export const MAX_PARTICIPANT_COUNT_FOR_SOUND = 8;
 export const THROTTLE_SOUND_EFFECT_MS = 500;
-
-// This is the number of participants that we think constitutes a "small" call
-// on mobile. No spotlight tile should be shown below this threshold.
-const smallMobileCallThreshold = 3;
 
 // How long the footer should be shown for when hovering over or interacting
 // with the interface
@@ -1205,20 +1199,9 @@ export function createCallViewModel$(
       }),
     );
 
-  const oneOnOnePortraitLayoutMedia$: Observable<OneOnOnePortraitLayoutMedia | null> =
-    oneOnOneLayoutMedia$.pipe(
-      switchMap((media) => {
-        if (media === null) return of(null);
-        return media.local.videoEnabled$.pipe(
-          map((videoEnabled) => ({
-            type: "one-on-one-portrait" as const,
-            edgeToEdge: true as const,
-            spotlight: media.remote,
-            pip: videoEnabled ? media.local : undefined,
-          })),
-        );
-      }),
-    );
+  // Blap: upstream's one-on-one-portrait / small-mobile-call layouts are unused — the narrow
+  // window mode always shows the full participant grid (Discord-style) unless a screen share
+  // is spotlit. Their declarations were removed after the v0.20.3 merge orphaned them.
 
   const pipLayoutMedia$: Observable<LayoutMedia> = spotlight$.pipe(
     map((spotlight) => ({
