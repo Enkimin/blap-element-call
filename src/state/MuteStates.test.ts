@@ -93,6 +93,65 @@ describe("MuteState", () => {
     expect(lastEnabled).toBe(true);
   });
 
+  test("restores mute state and re-syncs the handler after device loss", async () => {
+    // Blap regression test: a Bluetooth headset dropping (device list momentarily
+    // empty) used to clobber the user's unmuted state AND leave the backend muted
+    // while the UI showed unmuted, because the rebuild never re-invoked the handler.
+    const available$ = new BehaviorSubject(
+      new Map<string, DeviceLabel>([
+        ["mic", { type: "name", name: "Microphone" }],
+      ]),
+    );
+    const deviceStub = {
+      available$,
+      selected$: constant({ id: "mic" }),
+      select(): void {},
+    } as unknown as MediaDevice<DeviceLabel, SelectedDevice>;
+
+    const muteState = new MuteState(
+      testScope,
+      deviceStub,
+      false,
+      constant(false),
+    );
+    const handlerCalls: boolean[] = [];
+    muteState.setHandler(async (enabled) => {
+      handlerCalls.push(enabled);
+      return Promise.resolve(enabled);
+    });
+
+    let lastEnabled = false;
+    muteState.enabled$.subscribe((enabled) => {
+      lastEnabled = enabled;
+    });
+    let setEnabled: ((enabled: boolean) => void) | null = null;
+    muteState.setEnabled$.subscribe((setter) => {
+      setEnabled = setter;
+    });
+    await flushPromises();
+
+    // The user unmutes
+    setEnabled!(true);
+    await flushPromises();
+    expect(lastEnabled).toBe(true);
+
+    // The headset drops: no devices left, the state force-mutes the backend
+    available$.next(new Map());
+    await flushPromises();
+    expect(lastEnabled).toBe(false);
+    expect(handlerCalls.at(-1)).toBe(false);
+
+    // The device returns: the pre-loss state is restored AND the backend re-synced
+    available$.next(
+      new Map<string, DeviceLabel>([
+        ["mic", { type: "name", name: "Microphone" }],
+      ]),
+    );
+    await flushPromises();
+    expect(lastEnabled).toBe(true);
+    expect(handlerCalls.at(-1)).toBe(true);
+  });
+
   test("should ignore toggle while syncing but still process set requests", async () => {
     const deviceStub = {
       available$: constant(

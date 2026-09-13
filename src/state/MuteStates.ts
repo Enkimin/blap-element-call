@@ -45,6 +45,16 @@ const defaultHandler: Handler = async (desired) => Promise.resolve(desired);
 export class MuteState<Label, Selected> {
   private readonly handler$ = new BehaviorSubject(defaultHandler);
 
+  // Blap: the last state the user actually had, surviving device-loss rebuilds.
+  private lastEnabled: boolean | null = null;
+  // Blap: set when the disable branch told the handler "muted" — the next rebuild must
+  // re-sync the handler instead of assuming the backend matches the restored state.
+  private needsResync = false;
+  // Blap: whether the last disable came from forceMute$ (earpiece mode) rather than
+  // device loss. A forced mute must NOT auto-restore — moving the phone away from the
+  // ear should never pop the camera back on by itself.
+  private lastDisableWasForced = false;
+
   public setHandler(handler: Handler): void {
     if (this.handler$.value !== defaultHandler)
       throw new Error("Multiple mute state handlers are not supported");
@@ -60,7 +70,9 @@ export class MuteState<Label, Selected> {
     this.forceMute$,
   ]).pipe(
     map(([available, forceMute]) => {
-      return !forceMute && available.size > 0;
+      const canControl = !forceMute && available.size > 0;
+      if (!canControl) this.lastDisableWasForced = forceMute;
+      return canControl;
     }),
   );
 
@@ -77,6 +89,7 @@ export class MuteState<Label, Selected> {
           );
           // We need to sync the mute state with the handler
           // to ensure nothing is beeing published.
+          this.needsResync = true;
           this.handler$.value(false).catch((err) => {
             logger.error("MuteState-disable: handler error", err);
           });
@@ -88,15 +101,23 @@ export class MuteState<Label, Selected> {
           };
         }
 
-        // Assume the default value only once devices are actually connected
-        let enabled = this.enabledByDefault;
+        // Blap: after DEVICE LOSS, restore the pre-disable state rather than resetting
+        // to the default — a transient empty device list (Bluetooth reconnect) used to
+        // clobber the user's mute choice AND leave the backend muted while the UI showed
+        // unmuted, because the rebuild never re-invoked the handler. After a FORCED mute
+        // (earpiece mode) stay muted: re-enabling needs an explicit user action.
+        const restored = this.lastDisableWasForced
+          ? false
+          : (this.lastEnabled ?? this.enabledByDefault);
+        this.lastDisableWasForced = false;
+        let enabled = this.needsResync ? false : restored;
         const set$ = new Subject<boolean>();
         const toggle$ = new Subject<void>();
         const syncing$ = new BehaviorSubject(false);
         const desired$ = merge(set$, toggle$.pipe(map(() => !enabled)));
         const enabled$ = new Observable<boolean>((subscriber) => {
           subscriber.next(enabled);
-          let latestDesired = this.enabledByDefault;
+          let latestDesired = restored;
 
           const sync = async (): Promise<void> => {
             if (enabled === latestDesired) {
@@ -109,6 +130,7 @@ export class MuteState<Label, Selected> {
                   switchMap(async (handler) => handler(latestDesired)),
                 ),
               );
+              this.lastEnabled = enabled;
               if (enabled === previouslyEnabled) {
                 syncing$.next(false);
               } else {
@@ -132,6 +154,17 @@ export class MuteState<Label, Selected> {
               });
             }
           });
+          if (this.needsResync && enabled !== latestDesired) {
+            // Blap: the disable branch muted the backend; re-apply the restored state
+            // so backend and UI agree again.
+            this.needsResync = false;
+            syncing$.next(true);
+            sync().catch((err) => {
+              logger.error("MuteState-resync: handler error", err);
+            });
+          } else {
+            this.needsResync = false;
+          }
           return (): void => {
             s.unsubscribe();
             syncing$.complete();
