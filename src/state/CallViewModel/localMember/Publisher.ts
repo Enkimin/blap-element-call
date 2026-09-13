@@ -390,6 +390,39 @@ export class Publisher {
    */
   private observeMuteStates(): void {
     const lkRoom = this.connection.livekitRoom;
+
+    // Blap: LiveKit can mute tracks on its own — when the capture device disappears
+    // (e.g. a Bluetooth headset disconnects) and restartTrack() fails, livekit-client
+    // falls back to track.mute() without telling anyone. Nothing updated MuteStates, so
+    // the footer showed "unmuted" while everyone else heard silence, and the first tap
+    // on the mic button muted again (the double-tap-to-unmute bug). Feed LiveKit's own
+    // mute transitions back into the mute state so backend and UI always agree.
+    const syncFromLivekit = (): void => {
+      const lkAudio = lkRoom.localParticipant.isMicrophoneEnabled;
+      if (lkAudio !== this.muteStates.audio.enabled$.value) {
+        this.logger.warn(
+          `LiveKit microphone mute state diverged (livekit=${lkAudio}), syncing UI`,
+        );
+        this.muteStates.audio.setEnabled$.value?.(lkAudio);
+      }
+      const lkVideo = lkRoom.localParticipant.isCameraEnabled;
+      if (lkVideo !== this.muteStates.video.enabled$.value) {
+        this.logger.warn(
+          `LiveKit camera mute state diverged (livekit=${lkVideo}), syncing UI`,
+        );
+        this.muteStates.video.setEnabled$.value?.(lkVideo);
+      }
+    };
+    lkRoom.localParticipant.on(ParticipantEvent.TrackMuted, syncFromLivekit);
+    lkRoom.localParticipant.on(ParticipantEvent.TrackUnmuted, syncFromLivekit);
+    this.scope.onEnd(() => {
+      lkRoom.localParticipant.off(ParticipantEvent.TrackMuted, syncFromLivekit);
+      lkRoom.localParticipant.off(
+        ParticipantEvent.TrackUnmuted,
+        syncFromLivekit,
+      );
+    });
+
     this.muteStates.audio.setHandler(async (enable) => {
       try {
         this.logger.debug(
