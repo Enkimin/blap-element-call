@@ -415,6 +415,33 @@ export const GroupCallView: FC<Props> = ({
       });
   }, [widget, joined, rtcSession]);
 
+  // Blap: the host client (element-web's "Voice Connected" card) asks us to hang
+  // up with an im.vector.hangup request. Upstream registers that action in
+  // widget.ts but nothing consumes it, so the host's request timed out and its
+  // call state got stuck in "disconnecting". Ack it and leave; leaving flips
+  // joinAndPublishRequested, which sends the hangup notification the host waits
+  // for. When we are not in the call (lobby), send that notification directly so
+  // the host still settles.
+  useEffect(() => {
+    if (!widget) return;
+    const onHangupRequest = (ev: CustomEvent<IWidgetApiRequest>): void => {
+      widget.api.transport.reply(ev.detail, {});
+      if (joined) {
+        onLeft("user");
+      } else {
+        widget.api.transport
+          .send(ElementWidgetActions.HangupCall, {})
+          .catch((e) => {
+            logger.error("Failed to send hangup action", e);
+          });
+      }
+    };
+    widget.lazyActions.on(ElementWidgetActions.HangupCall, onHangupRequest);
+    return (): void => {
+      widget.lazyActions.off(ElementWidgetActions.HangupCall, onHangupRequest);
+    };
+  }, [widget, joined, onLeft]);
+
   const joinRule = useJoinRule(room);
 
   const [shareModalOpen, setInviteModalOpen] = useState(false);
