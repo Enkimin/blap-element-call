@@ -5,19 +5,6 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-.endCall > svg {
-  color: var(--stopgap-color-on-solid-accent);
-}
-
-/* Blap: Leave rendered as a labeled red pill (mockup), sized to sit inline with the
-   round control buttons. */
-.blapLeave {
-  flex: 0 0 auto;
-  gap: var(--cpd-space-2x);
-  padding-inline: var(--cpd-space-4x);
-  white-space: nowrap;
-}
-
 .rotate > svg {
   animation: spin 1s linear infinite;
 }
@@ -30,4 +17,13 @@ Please see LICENSE in the repository root for full details.
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Blap: Leave rendered as a labeled red pill (mockup), sized to sit inline with the
+   round control buttons. */
+.blapLeave {
+  flex: 0 0 auto;
+  gap: var(--cpd-space-2x);
+  padding-inline: var(--cpd-space-4x);
+  white-space: nowrap;
 }

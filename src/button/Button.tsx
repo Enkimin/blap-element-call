@@ -135,10 +135,7 @@ interface EndCallButtonProps extends ComponentPropsWithoutRef<"button"> {
   size?: "md" | "lg";
 }
 
-export const EndCallButton: FC<EndCallButtonProps> = ({
-  className,
-  ...props
-}) => {
+export const EndCallButton: FC<EndCallButtonProps> = (props) => {
   const { t } = useTranslation();
 
   return (
@@ -146,10 +143,10 @@ export const EndCallButton: FC<EndCallButtonProps> = ({
       {/* Blap: render Leave as a labeled red pill (matches the mockup) rather than an
           icon-only circle. */}
       <CpdButton
-        className={classNames(className, styles.endCall, styles.blapLeave)}
         Icon={EndCallIcon}
         destructive
         {...props}
+        className={classNames(props.className, styles.blapLeave)}
       >
         Leave
       </CpdButton>
@@ -176,7 +173,7 @@ export const LoudspeakerButton: FC<LoudspeakerButtonProps> = ({
         iconOnly
         Icon={loudspeakerModeEnabled ? VolumeOnSolidIcon : VolumeOffSolidIcon}
         {...props}
-        kind={loudspeakerModeEnabled ? "primary" : "secondary"}
+        kind={loudspeakerModeEnabled ? "secondary" : "primary"}
         aria-checked={loudspeakerModeEnabled}
       />
     </Tooltip>

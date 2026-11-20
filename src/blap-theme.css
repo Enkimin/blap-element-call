@@ -14,58 +14,58 @@
 @import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap");
 
 :root {
-    /* ---- Typography ---- */
-    --blap-font-sans: "Hanken Grotesk", "Inter", system-ui, sans-serif;
-    --blap-font-mono: "JetBrains Mono", "Inconsolata", monospace;
+  /* ---- Typography ---- */
+  --blap-font-sans: "Hanken Grotesk", "Inter", system-ui, sans-serif;
+  --blap-font-mono: "JetBrains Mono", "Inconsolata", monospace;
 
-    --cpd-font-family-sans: var(--blap-font-sans);
-    --cpd-font-family-mono: var(--blap-font-mono);
+  --cpd-font-family-sans: var(--blap-font-sans);
+  --cpd-font-family-mono: var(--blap-font-mono);
 
-    /* ---- Accent palette (Blap purple) ---- */
-    --blap-accent: #7c66e0;
+  /* ---- Accent palette (Blap purple) ---- */
+  --blap-accent: #7c66e0;
 
-    /* Accent action tokens (buttons, links, interactive borders). */
-    --cpd-color-text-action-accent: var(--blap-accent) !important;
-    --cpd-color-icon-accent-primary: var(--blap-accent) !important;
-    --cpd-color-icon-accent-tertiary: #9580ea !important;
-    --cpd-color-bg-action-primary-rest: var(--blap-accent) !important;
-    --cpd-color-bg-action-primary-hovered: #8b78e8 !important;
-    --cpd-color-bg-action-primary-pressed: #6e58d0 !important;
-    --cpd-color-border-interactive-primary: var(--blap-accent) !important;
+  /* Accent action tokens (buttons, links, interactive borders). */
+  --cpd-color-text-action-accent: var(--blap-accent) !important;
+  --cpd-color-icon-accent-primary: var(--blap-accent) !important;
+  --cpd-color-icon-accent-tertiary: #9580ea !important;
+  --cpd-color-bg-action-primary-rest: var(--blap-accent) !important;
+  --cpd-color-bg-action-primary-hovered: #8b78e8 !important;
+  --cpd-color-bg-action-primary-pressed: #6e58d0 !important;
+  --cpd-color-border-interactive-primary: var(--blap-accent) !important;
 
-    /* Remap the WHOLE Compound green accent scale -> Blap purple. Element's brand
+  /* Remap the WHOLE Compound green accent scale -> Blap purple. Element's brand
        accent is green; EC's accents (join button, active states, focus rings)
        resolve through this scale, so remapping it recolours them in one shot.
        Dark ramp: low = subtle bg, ~900 = solid accent, high = light text. */
-    --cpd-color-green-100: #18151f;
-    --cpd-color-green-200: #1e1a2b;
-    --cpd-color-green-300: #271f3d;
-    --cpd-color-green-400: #322852;
-    --cpd-color-green-500: #3f3469;
-    --cpd-color-green-600: #4f4185;
-    --cpd-color-green-700: #6253a8;
-    --cpd-color-green-800: #6f5ecb;
-    --cpd-color-green-900: #7c66e0;
-    --cpd-color-green-1000: #8b78e8;
-    --cpd-color-green-1100: #9d8bec;
-    --cpd-color-green-1200: #b3a5f1;
-    --cpd-color-green-1300: #ccc1f6;
-    --cpd-color-green-1400: #e2dbfb;
+  --cpd-color-green-100: #18151f;
+  --cpd-color-green-200: #1e1a2b;
+  --cpd-color-green-300: #271f3d;
+  --cpd-color-green-400: #322852;
+  --cpd-color-green-500: #3f3469;
+  --cpd-color-green-600: #4f4185;
+  --cpd-color-green-700: #6253a8;
+  --cpd-color-green-800: #6f5ecb;
+  --cpd-color-green-900: #7c66e0;
+  --cpd-color-green-1000: #8b78e8;
+  --cpd-color-green-1100: #9d8bec;
+  --cpd-color-green-1200: #b3a5f1;
+  --cpd-color-green-1300: #ccc1f6;
+  --cpd-color-green-1400: #e2dbfb;
 
-    /* Squircle avatars, matching the rest of Blap (Compound Avatar renders
+  /* Squircle avatars, matching the rest of Blap (Compound Avatar renders
        border-radius: var(--cpd-avatar-radius)). */
-    --cpd-avatar-radius: 30% !important;
+  --cpd-avatar-radius: 30% !important;
 
-    /* ---- Call surfaces ---- Blap's dark purple-tinted canvas so the call
+  /* ---- Call surfaces ---- Blap's dark purple-tinted canvas so the call
        background matches the app instead of Element's default. */
-    --cpd-color-bg-canvas-default: #201e29 !important;
-    --cpd-color-bg-subtle-primary: #26242f !important;
-    --cpd-color-bg-subtle-secondary: #1a1922 !important;
-    --video-tile-background: #1a1922;
+  --cpd-color-bg-canvas-default: #201e29 !important;
+  --cpd-color-bg-subtle-primary: #26242f !important;
+  --cpd-color-bg-subtle-secondary: #1a1922 !important;
+  --video-tile-background: #1a1922;
 }
 
 body {
-    font-family: var(--blap-font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  font-family: var(--blap-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
