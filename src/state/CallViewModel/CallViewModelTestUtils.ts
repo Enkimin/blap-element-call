@@ -40,6 +40,7 @@ import {
   mockVideoTrack,
   type MockTracks,
   mockMuteStates,
+  type MockMediaTrack,
   MockRTCSession,
   mockRTCMember,
   testScope,
@@ -55,6 +56,7 @@ import {
   localRtcMember,
 } from "../../utils/test-fixtures";
 import { type MediaDevices } from "../MediaDevices";
+import { type MuteStates } from "../MuteStates";
 
 mockConfig({
   livekit: { livekit_service_url: "http://my-default-service-url.com" },
@@ -82,6 +84,10 @@ export interface CallViewModelInputs {
   mediaDevices: MediaDevices;
   initialSyncState: SyncState;
   windowSize$: Behavior<{ width: number; height: number }>;
+  /** The mute switches to build on, for a test that drives them. */
+  muteStates: MuteStates;
+  /** Overrides for our own microphone track, for a test that watches it. */
+  localMicrophone: Partial<MockMediaTrack>;
 }
 
 export const localParticipant: Participant = { identity: "" };
@@ -107,6 +113,8 @@ export function withCallViewModel(mode: MatrixRTCMode) {
       mediaDevices = mockMediaDevices({}),
       initialSyncState = SyncState.Syncing,
       windowSize$ = constant({ width: 1000, height: 800 }),
+      muteStates = mockMuteStates(),
+      localMicrophone = {},
     }: Partial<CallViewModelInputs> = {},
     continuation: (
       vm: CallViewModel,
@@ -160,6 +168,7 @@ export function withCallViewModel(mode: MatrixRTCMode) {
       // comes and goes
       const microphone = mockAudioTrack({
         isActive$: speaking.get(participant) ?? constant(false),
+        ...(participant === localParticipant ? localMicrophone : {}),
       });
       const camera = mockVideoTrack({
         source: "camera",
@@ -253,7 +262,6 @@ export function withCallViewModel(mode: MatrixRTCMode) {
         ),
       ),
     });
-    const muteStates = mockMuteStates();
     const raisedHands$ = new BehaviorSubject<Record<string, RaisedHandInfo>>(
       {},
     );
