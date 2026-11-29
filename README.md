@@ -1,3 +1,17 @@
+> [!NOTE]
+> **This is the Blap fork of Element Call.** It is the in-call UI embedded in
+> [Blap](https://github.com/Enkimin/blap) (desktop) and
+> [Blap Android](https://github.com/Enkimin/blap-android), which are Discord-style clients for
+> Matrix. It is not a standalone product: there are no releases here, and the build ships inside
+> the Blap apps.
+>
+> What the fork changes: a screen-share-first layout with a bottom strip of participant tiles,
+> a participant grid in the narrow call column, mute state that stays in sync when LiveKit
+> force-mutes a track, and honouring the host app's hangup request in widget mode. Everything
+> else, including call media and end-to-end encryption, is upstream
+> [Element Call](https://github.com/element-hq/element-call), and the upstream README follows
+> unchanged. This is an independent fork, not affiliated with or endorsed by Element.
+
 # Element Call
 
 [![Chat](https://img.shields.io/matrix/webrtc:matrix.org)](https://matrix.to/#/#webrtc:matrix.org)
