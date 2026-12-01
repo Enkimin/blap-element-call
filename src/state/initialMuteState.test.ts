@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE in the repository root for full details.
 */
 
-import { test, expect } from "vitest";
+import { afterEach, describe, test, expect } from "vitest";
 import { type RTCCallIntent } from "matrix-js-sdk/lib/matrixrtc";
 
 import { calculateInitialMuteState } from "./initialMuteState";
@@ -70,3 +70,59 @@ test.each<{
     expect(videoEnabled).toBe(callIntent !== "audio");
   },
 );
+
+// Blap: the web client asks for the camera to start off with a flag in the URL
+describe("blapVideoMuted URL flag", () => {
+  afterEach(() => {
+    window.location.hash = "";
+  });
+
+  test.each<RTCCallIntent>(["video", "unknown"])(
+    "starts with the camera off but the microphone on (callIntent: %s)",
+    (callIntent) => {
+      window.location.hash = "#?roomId=!room:example.org&blapVideoMuted=true";
+      expect(calculateInitialMuteState(false, callIntent, false)).toEqual({
+        audioEnabled: true,
+        videoEnabled: false,
+      });
+    },
+  );
+
+  test.each([
+    "#?blapVideoMuted=true",
+    "#?blapVideoMuted=true&roomId=!room:example.org",
+    "#?roomId=!room:example.org&blapVideoMuted=true&lang=en",
+  ])("is read wherever it sits among the parameters (%s)", (hash) => {
+    window.location.hash = hash;
+    expect(calculateInitialMuteState(false, "video", false).videoEnabled).toBe(
+      false,
+    );
+  });
+
+  test("keeps the camera off in a voice call", () => {
+    window.location.hash = "#?blapVideoMuted=true";
+    expect(calculateInitialMuteState(false, "audio", false).videoEnabled).toBe(
+      false,
+    );
+  });
+
+  test.each([
+    ["the flag is false", "#?blapVideoMuted=false"],
+    ["the flag has no value", "#?blapVideoMuted"],
+    ["the flag is absent", "#?roomId=!room:example.org"],
+    ["there are no parameters", ""],
+  ])("leaves the camera on when %s", (_name, hash) => {
+    window.location.hash = hash;
+    expect(calculateInitialMuteState(false, "video", false).videoEnabled).toBe(
+      true,
+    );
+  });
+
+  test("is not read from the query string, only from the fragment", () => {
+    window.history.replaceState(null, "", "/?blapVideoMuted=true");
+    expect(calculateInitialMuteState(false, "video", false).videoEnabled).toBe(
+      true,
+    );
+    window.history.replaceState(null, "", "/");
+  });
+});
