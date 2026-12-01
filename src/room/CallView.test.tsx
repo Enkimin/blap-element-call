@@ -148,6 +148,7 @@ function createCallView(
   } = {},
 ): {
   rtcSession: MatrixRTCSession;
+  unmount: () => void;
   getByText: ReturnType<typeof render>["getByText"];
 } {
   const client = {
@@ -188,7 +189,7 @@ function createCallView(
       rtcSession={rtcSession.asMockedSession()}
     />
   );
-  const { getByText } = render(
+  const { getByText, unmount } = render(
     <BrowserRouter>
       <HostBridgeProvider value={hostBridge}>
         <TooltipProvider>
@@ -209,6 +210,7 @@ function createCallView(
   );
   return {
     getByText,
+    unmount,
     rtcSession: rtcSession.asMockedSession(),
   };
 }
@@ -307,6 +309,40 @@ test("Waits for the host to say when to join, when preloaded", async () => {
   // Then in the call, and the host told so
   await waitFor(() => expect(reply).toHaveBeenCalledOnce());
   expect(screen.getByText("Leave")).toBeInTheDocument();
+});
+
+// Blap: the web client's "Voice Connected" card asks the call to hang up
+test("Answers the host's hang-up request before the call is joined", async () => {
+  vi.spyOn(LivekitRoom, "getLocalDevices").mockResolvedValue([]);
+  const hangUp$ = new Subject<HostRequest<Record<string, never>>>();
+  const notifyHungUp = vi.fn().mockResolvedValue(undefined);
+  const hostBridge: HostBridge = { ...nullHostBridge, hangUp$, notifyHungUp };
+
+  // Preloaded and waiting for the host to say when to join
+  createCallView(hostBridge, false, { preload: true });
+  await flushPromises();
+  expect(screen.queryByText("Leave")).toBeNull();
+
+  const reply = vi.fn();
+  act(() => hangUp$.next({ data: {}, reply }));
+
+  // The request is acknowledged and the host told the call is over, so it
+  // does not sit waiting for a call that never started
+  expect(reply).toHaveBeenCalledOnce();
+  expect(notifyHungUp).toHaveBeenCalledOnce();
+});
+
+test("Stops answering hang-up requests itself once the view is gone", async () => {
+  vi.spyOn(LivekitRoom, "getLocalDevices").mockResolvedValue([]);
+  const hangUp$ = new Subject<HostRequest<Record<string, never>>>();
+  const hostBridge: HostBridge = { ...nullHostBridge, hangUp$ };
+
+  const { unmount } = createCallView(hostBridge, false, { preload: true });
+  await flushPromises();
+  expect(hangUp$.observed).toBe(true);
+  unmount();
+
+  expect(hangUp$.observed).toBe(false);
 });
 
 test("Should not ask the host to close when auto leave due to error", async () => {
