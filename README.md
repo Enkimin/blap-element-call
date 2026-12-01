@@ -11,6 +11,9 @@
 > else, including call media and end-to-end encryption, is upstream
 > [Element Call](https://github.com/element-hq/element-call), and the upstream README follows
 > unchanged. This is an independent fork, not affiliated with or endorsed by Element.
+>
+> The fork's changes are covered by unit tests alongside upstream's; run them with
+> `pnpm test:unit`.
 
 # Element Call
 
